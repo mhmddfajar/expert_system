@@ -3,6 +3,7 @@ import axios from 'axios';
 import { supabase } from '@/lib/supabase';
 import AuthModal from '@/components/AuthModal';
 import Sidebar from '@/components/Sidebar';
+import LandingPage from '@/components/LandingPage';
 import { 
   Send, 
   AlertTriangle, 
@@ -13,7 +14,8 @@ import {
   PanelLeft, 
   Copy, 
   Shield, 
-  CheckCheck
+  CheckCheck,
+  Home
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,7 @@ export default function App() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState(null);
+  const [currentView, setCurrentView] = useState('landing');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState(null);
   
@@ -306,12 +309,29 @@ export default function App() {
     await supabase.auth.signOut();
     setUser(null);
     handleNewConsultation();
+    setCurrentView('landing');
+  };
+
+  const handleStartConsultation = () => {
+    if (!user) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setCurrentView('chat');
   };
 
   const currentTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="flex h-screen h-[100dvh] bg-[#F1F5F9] font-sans text-slate-800 overflow-hidden selection:bg-sky-100 selection:text-sky-900">
+    <>
+      {currentView === 'landing' ? (
+        <LandingPage
+          user={user}
+          onStartConsultation={handleStartConsultation}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+        />
+      ) : (
+        <div className="flex h-screen h-[100dvh] bg-[#F1F5F9] font-sans text-slate-800 overflow-hidden selection:bg-sky-100 selection:text-sky-900">
       
       {/* 1. Sidebar Riwayat Konsultasi (Slide Drawer) */}
       <Sidebar
@@ -374,8 +394,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Sisi Kanan: Tombol Sesi Baru */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Sisi Kanan: Tombol Sesi Baru & Beranda */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {messages.length > 0 && (
               <button
                 onClick={handleNewConsultation}
@@ -386,6 +406,14 @@ export default function App() {
                 <span className="hidden sm:inline">Sesi Baru</span>
               </button>
             )}
+            <button
+              onClick={() => setCurrentView('landing')}
+              className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+              title="Kembali ke Beranda"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Beranda</span>
+            </button>
           </div>
         </header>
 
@@ -766,14 +794,20 @@ export default function App() {
 
 
 
+        </div>
+      )}
+
       {/* Modal Autentikasi Supabase */}
       {isAuthModalOpen && (
         <AuthModal
           isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
-          onAuthSuccess={(u) => setUser(u)}
+          onAuthSuccess={(u) => {
+            setUser(u);
+            setCurrentView('chat');
+          }}
         />
       )}
-    </div>
+    </>
   );
 }

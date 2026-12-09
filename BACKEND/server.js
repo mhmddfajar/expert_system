@@ -4,6 +4,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { SYSTEM_PROMPT } from './systemPrompt.js';
+import { KNOWLEDGE_BASE } from './knowledgeBase.js';
 
 dotenv.config();
 
@@ -21,6 +22,11 @@ const CANDIDATE_MODELS = [
   'gemini-flash-lite-latest',
   'gemini-3.8-flash'
 ];
+
+// Endpoint Basis Pengetahuan Sistem Pakar
+app.get('/api/knowledge', (_req, res) => {
+  return res.json({ success: true, data: KNOWLEDGE_BASE });
+});
 
 // Endpoint Konsultasi AI
 app.post('/api/chat', async (req, res) => {
