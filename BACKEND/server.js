@@ -17,10 +17,11 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // Daftar model Gemini dengan mekanisme fallback otomatis jika terjadi high demand / model tidak tersedia
 const CANDIDATE_MODELS = [
-  'gemini-3.5-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-flash-lite-latest',
-  'gemini-3.8-flash'
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-flash-lite-latest'
 ];
 
 // Endpoint Basis Pengetahuan Sistem Pakar
@@ -131,9 +132,9 @@ ${userTurnCount < 5
 
   } catch (error) {
     console.error('Error Gemini API:', error);
-    return res.status(500).json({ 
-      error: 'Gagal memproses diagnosis', 
-      details: error.message 
+    return res.status(503).json({
+      error: 'Asisten AI sedang sibuk sebentar. Silakan kirim ulang pesan Anda.',
+      details: 'Layanan AI sementara mengalami lonjakan permintaan.'
     });
   }
 });
